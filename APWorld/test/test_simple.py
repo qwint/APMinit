@@ -1,4 +1,6 @@
-from .bases import MinitTestBase, selectSeedMinit
+import typing
+
+from .bases import MinitTestBase, SelectSeedMinit
 
 can_open_chest = [
     "Dog House - Land is Great Coin",
@@ -52,12 +54,12 @@ ER_Darkrooms1 = [
 
 ER_Darkrooms2 = [
     "Dog House - Sewer Coin",
-    "Desert RV - Fire Bat Coin",
     "Desert RV - Quicksand Coin",
     "Hotel Room - ItemGrinder",
     ]
 
 ER_Darkrooms3 = [
+    "Desert RV - Fire Bat Coin",
     "Dog House - Hidden Snake Coin",
     "Dog House - Sewer Tentacle",
     "Desert RV - ItemTurboInk",
@@ -137,11 +139,11 @@ class TestChestAccess(MinitTestBase):
     #   """Test locations that do not require a held item"""
     #   locations = ["Hotel Room - Queue","Hotel Room - Inside Truck"]
     #   items = [["ItemWateringCan"]]
-    #   self.assertAccessIndependency(locations, items, only_check_listed=True)
+    #   self.assert_access_independency(locations, items, only_check_listed=True)
 
 
 class TestDarkroom0(MinitTestBase):
-    options = {
+    options: typing.ClassVar = {
         "darkrooms": 0,
     }
 
@@ -166,7 +168,7 @@ class TestDarkroom0(MinitTestBase):
 
 
 class TestDarkroom1(MinitTestBase):
-    options = {
+    options: typing.ClassVar = {
         "darkrooms": 1,
     }
 
@@ -195,11 +197,11 @@ class TestDarkroom1(MinitTestBase):
         items = [
             ["ItemFlashLight"],
             ]
-        self.assertAccessWithout(locations, items)
+        self.assert_access_without(locations, items)
 
 
 class TestDarkroom2(MinitTestBase):
-    options = {
+    options: typing.ClassVar = {
         "darkrooms": 2,
     }
 
@@ -218,7 +220,7 @@ class TestDarkroom2(MinitTestBase):
         items = [
             ["ItemFlashLight", "ItemSwim", "ItemGlove"]
         ]
-        self.assertAccessWithout(locations, items)
+        self.assert_access_without(locations, items)
 
     def test_minit_darkrooms(self):
         """Test locations that do not require Flashlight"""
@@ -228,11 +230,11 @@ class TestDarkroom2(MinitTestBase):
         items = [
             ["ItemFlashLight"],
             ]
-        self.assertAccessWithout(locations, items)
+        self.assert_access_without(locations, items)
 
 
 class TestDarkroom3(MinitTestBase):
-    options = {
+    options: typing.ClassVar = {
         "darkrooms": 3,
     }
 
@@ -242,7 +244,7 @@ class TestDarkroom3(MinitTestBase):
         items = [
             ["ItemFlashLight", "ItemSwim", "ItemGlove"]
         ]
-        self.assertAccessWithout(locations, items)
+        self.assert_access_without(locations, items)
 
     def test_minit_darkrooms(self):
         """Test locations that do not require Flashlight"""
@@ -253,29 +255,29 @@ class TestDarkroom3(MinitTestBase):
         items = [
             ["ItemFlashLight"],
             ]
-        self.assertAccessWithout(locations, items)
+        self.assert_access_without(locations, items)
 
 
 class TestToiletGoal(MinitTestBase):
-    options = {
+    options: typing.ClassVar = {
         "chosen_goal": 1,
     }
 
 
 class TestAnyGoal(MinitTestBase):
-    options = {
+    options: typing.ClassVar = {
         "chosen_goal": 2,
     }
 
 
 class TestER(MinitTestBase):
-    options = {
+    options: typing.ClassVar = {
         "er_option": 1,
     }
 
 
 class TestERDarkroom0(MinitTestBase):
-    options = {
+    options: typing.ClassVar = {
         "darkrooms": 0,
         "er_option": 1,
     }
@@ -293,7 +295,7 @@ class TestERDarkroom0(MinitTestBase):
 
 
 class TestERDarkroom1(MinitTestBase):
-    options = {
+    options: typing.ClassVar = {
         "darkrooms": 1,
         "er_option": 1,
     }
@@ -315,11 +317,11 @@ class TestERDarkroom1(MinitTestBase):
         items = [
             ["ItemFlashLight"],
             ]
-        self.assertAccessWithout(locations, items)
+        self.assert_access_without(locations, items)
 
 
 class TestERDarkroom2(MinitTestBase):
-    options = {
+    options: typing.ClassVar = {
         "darkrooms": 2,
         "er_option": 1,
     }
@@ -341,11 +343,11 @@ class TestERDarkroom2(MinitTestBase):
         items = [
             ["ItemFlashLight"],
             ]
-        self.assertAccessWithout(locations, items)
+        self.assert_access_without(locations, items)
 
 
 class TestERDarkroom3(MinitTestBase):
-    options = {
+    options: typing.ClassVar = {
         "darkrooms": 3,
         "er_option": 1,
     }
@@ -359,18 +361,18 @@ class TestERDarkroom3(MinitTestBase):
         items = [
             ["ItemFlashLight"],
             ]
-        self.assertAccessWithout(locations, items)
+        self.assert_access_without(locations, items)
 
 
-class TestERSeed(selectSeedMinit):
-    options = {
+class TestERSeed(SelectSeedMinit):
+    options: typing.ClassVar = {
         "er_option": 1,
     }
     seed = 63716117118555143701
 
 
 class TestProgressiveChestAccess(MinitTestBase):
-    options = {
+    options: typing.ClassVar = {
         "progressive_sword": 0,
     }
 
@@ -393,7 +395,7 @@ class TestProgressiveChestAccess(MinitTestBase):
 
 
 class TestRevProgressiveChestAccess(MinitTestBase):
-    options = {
+    options: typing.ClassVar = {
         "progressive_sword": 1,
     }
 
@@ -416,7 +418,7 @@ class TestRevProgressiveChestAccess(MinitTestBase):
 
 
 # class TestStartInventoryFromPool1(MinitTestBase):
-#     options = {
+#     options: typing.ClassVar = {
 #         "start_inventory_from_pool": {"ItemTrophy": 1},
 #     }
 
@@ -433,7 +435,7 @@ class TestRevProgressiveChestAccess(MinitTestBase):
 
 
 # class TestStartInventoryFromPool2(MinitTestBase):
-#     options = {
+#     options: typing.ClassVar = {
 #         "start_inventory_from_pool": {"ItemTrophy": 1,
 #                                       "ItemTurboInk": 1},
 #     }
@@ -452,7 +454,7 @@ class TestRevProgressiveChestAccess(MinitTestBase):
 
 
 # class TestStartInventoryFromPool3(MinitTestBase):
-#     options = {
+#     options: typing.ClassVar = {
 #         "start_inventory_from_pool": {"ItemFlashLight": 1},
 #     }
 
@@ -469,7 +471,7 @@ class TestRevProgressiveChestAccess(MinitTestBase):
 
 
 # class TestStartInventoryFromPool4(MinitTestBase):
-#     options = {
+#     options: typing.ClassVar = {
 #         "start_inventory": {"ItemFlashLight": 1},
 #     }
 
@@ -486,7 +488,7 @@ class TestRevProgressiveChestAccess(MinitTestBase):
 
 
 class TestMinHP(MinitTestBase):
-    options = {
+    options: typing.ClassVar = {
         "min_hp": True,
     }
 
@@ -503,7 +505,7 @@ class TestMinHP(MinitTestBase):
 
 
 class TestFullHP(MinitTestBase):
-    options = {
+    options: typing.ClassVar = {
         "min_hp": False,
     }
 
@@ -525,7 +527,7 @@ class TestFullHP(MinitTestBase):
 
 
 class TestDamageBoosts(MinitTestBase):
-    options = {
+    options: typing.ClassVar = {
         "damage_boosts": True,
     }
 
@@ -536,7 +538,7 @@ class TestDamageBoosts(MinitTestBase):
 
 
 class TestDamageBoosts2(MinitTestBase):
-    options = {
+    options: typing.ClassVar = {
         "damage_boosts": False,
     }
 
@@ -546,15 +548,15 @@ class TestDamageBoosts2(MinitTestBase):
         # heartpiece
 
 
-class TestSeed1(selectSeedMinit):
+class TestSeed1(SelectSeedMinit):
     seed = 95400472555641845910
 
 
-class TestSeed2(selectSeedMinit):
+class TestSeed2(SelectSeedMinit):
     seed = 20545238613336522738
 
 
-class TestSeed3(selectSeedMinit):
+class TestSeed3(SelectSeedMinit):
     seed = 40237425953666301908
 
 # 20481966185286985687

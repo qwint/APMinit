@@ -1,13 +1,14 @@
 from dataclasses import dataclass
 from typing import ClassVar
+
 from Options import (
-    Toggle,
     Choice,
     PerGameCommonOptions,
-    DeathLink,
     Range,
     StartInventoryPool,
-    )
+    Toggle,
+    Visibility,
+)
 
 
 class EarlySword(Toggle):
@@ -40,7 +41,7 @@ class Obscure(Toggle):
 
 
 class DeathLinkAmnesty(Range):
-    """Amount of deaths before a deathlink is sent."""
+    """Amount of deaths before a deathlink is sent. Note: DeathLink itself is fully configured in the client."""
     range_start = 0
     range_end = 20
     default = 10
@@ -81,12 +82,12 @@ class Goal(Choice):
     default = 0
 
     def parse_goals(self) -> list[str]:
-        if self == "boss_fight":
-            return ["boss"]
-        elif self == "toilet_goal":
-            return ["toilet"]
-        elif self == "any_goal":
-            return ["toilet", "boss"]
+        ret = {
+            "boss_fight": ["boss"],
+            "toilet_goal": ["toilet"],
+            "any_goal": ["toilet", "boss"],
+        }
+        return ret[self.current_key]
 
 
 class EntranceRando(Choice):
@@ -114,6 +115,11 @@ class DamageBoosts(Toggle):
     """
     display_name = "DamageBoosts"
 
+class DeathLink(Toggle):
+    """
+    Deathlink is now fully handled in the client, keeping temporarily for back compat
+    """
+    visibility = Visibility.none
 
 @dataclass
 class MinitGameOptions(PerGameCommonOptions):

@@ -1,46 +1,40 @@
-from worlds.AutoWorld import World, WebWorld
+import typing
+
 from BaseClasses import (
-    Region,
-    Location,
+    CollectionState,
+    EntranceType,
     Item,
     ItemClassification,
-    # Entrance,
+    Location,
+    Region,
     Tutorial,
 )
-from settings import (
-    Group,
-    FilePath,
-)
-from .Items import (
-    MinitItem,
-    # MinitItemData,
-    item_table,
-    item_frequencies,
-    item_groups,
-)
-from .Locations import location_table
-from .Regions import region_table
-from .ERData import (
-    er_regions,
-    er_entrances,
-    minit_target_group_lookup,
-    er_static_connections,
-    door_names,
-)
-from .Options import MinitGameOptions
-# from worlds.generic.Rules import add_rule, set_rule, forbid_item
-from .Rules import MinitRules
-from .ER_Rules import ER_MinitRules
-from . import RuleUtils
-from typing import Any, TextIO
+from entrance_rando import randomize_entrances
+from worlds.AutoWorld import WebWorld, World
 from worlds.LauncherComponents import (
     Component,
-    components,
     Type,
+    components,
 )
-from Utils import visualize_regions
-from entrance_rando import randomize_entrances
-from BaseClasses import EntranceType
+
+from . import rule_utils
+from .er_data import (
+    er_entrances,
+    er_regions,
+    er_static_connections,
+    minit_target_group_lookup,
+)
+from .er_rules import ERMinitRules
+from .items import (
+    MinitItem,
+    item_frequencies,
+    item_groups,
+    item_table,
+)
+from .locations import location_table
+from .options import MinitGameOptions
+from .regions import region_table
+from .rules import MinitRules
 
 #TODO - save mod specific values like location_sent etc.
 
@@ -102,13 +96,14 @@ class MinitWebWorld(WebWorld):
         ["qwint"]
     )
 
-    tutorials = [setup]
+    tutorials: typing.ClassVar = [setup]
 
 
 def launch_client(*args):
     from worlds.LauncherComponents import launch as launch_component
-    from .MinitClient import launch
-    launch_component(launch, name="MinitClient", args=args)
+
+    from .client import launch
+    launch_component(launch, name="Minit Client", args=args)
 
 
 components.append(Component(
@@ -132,9 +127,13 @@ class MinitWorld(World):
     output_connections: list[tuple[str, str]]
     spoiler_hints: dict[str, str]
 
-    item_name_to_id = {name: data.code for name, data in item_table.items() if data.code is not None}
-    location_name_to_id = {name: data.code for name, data in location_table.items() if data.code is not None}
-    locked_locations = {name: data for name, data in location_table.items() if data.locked_item}
+    item_name_to_id: typing.ClassVar = {
+        name: data.code for name, data in item_table.items() if data.code is not None
+    }
+    location_name_to_id: typing.ClassVar = {
+        name: data.code for name, data in location_table.items() if data.code is not None
+    }
+    # locked_locations: typing.ClassVar = {name: data for name, data in location_table.items() if data.locked_item}
     item_name_groups = item_groups
 
     def generate_early(self):
@@ -152,7 +151,6 @@ class MinitWorld(World):
         return MinitItem(name, item_clas, data.code, self.player)
 
     def create_items(self):
-        item_count = 0
         itempool = []
         for item_name, item_data in item_table.items():
             if item_data.code and item_data.can_create(self):
@@ -210,7 +208,6 @@ class MinitWorld(World):
 
         er_on = bool(self.options.er_option)
         starting_entrance = ""
-        early_location_list: list[Location] = []
         self.add_regions_and_locations(er_on)
         if not er_on:
             self.output_connections = None
@@ -228,18 +225,21 @@ class MinitWorld(World):
             return
 
         # make at least one of the early entrances into a check that you can pick up for free
-        free_checks = [
+        early_location_list = [
             "watering can",  # deadend
             "camera house outside south",  # deadend
-            "glove outside east",
-            "glove outside west",
             "factory loading upper north",
             "factory loading upper east",
             "factory loading upper south",
             "factory snakehall north",
             "factory queue",  # deadend
-            "trophy room",  # deadend
             ]  # consider removing the deadends because they could have a higher chance of killing the seed
+        if self.options.darkrooms > 0:
+            early_location_list += [
+                "glove outside east",
+                "glove outside west",
+                "trophy room",  # deadend
+            ]
         room_lookup = {
             "camera house outside south": "camera house inside",
             "glove outside east": "glove inside",
@@ -250,7 +250,7 @@ class MinitWorld(World):
             "factory snakehall north": "factory loading upper",
         }
 
-        starting_entrance = self.random.choices(free_checks)[0]
+        starting_entrance = self.random.choices(early_location_list)[0]
         starting_region = room_lookup.get(starting_entrance, starting_entrance)
         # default to entrance name if it's not in lookup
         # print(f"adding {starting_entrance} to starting region to make single player ER playable")
@@ -265,13 +265,8 @@ class MinitWorld(World):
             # forbid_item(early_location, "HeartPiece", self.player)
             # forbid_item(early_location, "Tentacle", self.player)
 
-        manual_connect_start = None
-        manual_connect_end = None
-        # add_manual_connect = True
-
         for er_entrance in er_entrances:
             region = self.get_region(er_entrance.region_name)
-            # entrance.is_dead_end = er_entrance[2]
 
             en1 = region.create_exit(er_entrance.entrance_name)
             en1.randomization_type = EntranceType.TWO_WAY
@@ -290,11 +285,11 @@ class MinitWorld(World):
         self.output_connections = [("dog house south", starting_entrance,), (starting_entrance, "dog house south",)]
         # manually connect our free check entrance and hardcode it into our output connections for the client
 
-    def write_spoiler_header(self, spoiler_handle: TextIO) -> None:
+    def write_spoiler_header(self, spoiler_handle: typing.TextIO) -> None:
         if self.options.er_option == "off":
             return
 
-        spoiler_handle.write(f"Entrance Rando Location Paths:\n")
+        spoiler_handle.write("Entrance Rando Location Paths:\n")
         for location, path in self.spoiler_hints.items():
             spoiler_handle.write(f"\t{location}: {path}\n")
 
@@ -361,7 +356,7 @@ class MinitWorld(World):
                 # we want spoiler paths to events but not hint text
                 hint_data[self.player][loc.address] = text
 
-    def fill_slot_data(self) -> dict[str, Any]:
+    def fill_slot_data(self) -> dict[str, typing.Any]:
         slot_data = self.options.as_dict(
                 "death_link",
                 "death_amnisty_total",
@@ -371,7 +366,7 @@ class MinitWorld(World):
 
         return slot_data
 
-    def interpret_slot_data(self, slot_data: dict[str, Any]):
+    def interpret_slot_data(self, slot_data: dict[str, typing.Any]):
         if not slot_data["ER_connections"]:
             return
         try:
@@ -384,13 +379,15 @@ class MinitWorld(World):
                 e_dict[connection[0]].connected_region = e_dict[connection[1]].parent_region
         except AssertionError:
             import logging
-            logging.getLogger("Client").info(f"Tracker: ER Handling failed because of unknown entrances, confirm your AP install can support ER")
+            logging.getLogger("Client").info(
+                "Tracker: ER Handling failed because of unknown entrances, confirm your AP install can support ER"
+            )
 
     def set_rules(self):
         if self.options.er_option == "off":
-            MinitRules(self).set_Minit_rules()
+            MinitRules(self).set_minit_rules()
         else:
-            ER_MinitRules(self).set_Minit_rules()
+            ERMinitRules(self).set_minit_rules()
 
             self.output_connections += randomize_entrances(
                 world=self,
@@ -404,10 +401,10 @@ class MinitWorld(World):
 
         if self.options.chosen_goal == "any_goal":
             self.set_completion_rule(
-                RuleUtils.completion_rules["boss_fight"] | RuleUtils.completion_rules["toilet_goal"]
+                rule_utils.completion_rules["boss_fight"] | rule_utils.completion_rules["toilet_goal"]
                 )
         else:
-            self.set_completion_rule(RuleUtils.completion_rules[self.options.chosen_goal.current_key])
+            self.set_completion_rule(rule_utils.completion_rules[self.options.chosen_goal.current_key])
 
         if bool(self.options.starting_sword):
             self.multiworld.local_early_items[self.player][self.get_sword_item_name()] = 1
@@ -418,16 +415,15 @@ class MinitWorld(World):
     def get_filler_item_name(self) -> str:
         if bool(self.options.min_hp):
             return "Coin"
-        else:
-            return "HeartPiece"
+        return "HeartPiece"
 
-    def collect(self, state: "CollectionState", item: "Item") -> bool:
+    def collect(self, state: CollectionState, item: "Item") -> bool:
         change = super().collect(state, item)
         if change and item.name in item_groups["swords"]:
             state.add_item("has_sword", self.player)
         return change
 
-    def remove(self, state: "CollectionState", item: "Item") -> bool:
+    def remove(self, state: CollectionState, item: "Item") -> bool:
         change = super().remove(state, item)
         if change and item.name in item_groups["swords"]:
             state.remove_item("has_sword", self.player)
