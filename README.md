@@ -47,6 +47,7 @@ Use one of the following hosting options
 * When prompted for your Slot Name, enter whatever your username in the .yaml file is,
   if left default it will likely be "Player1".
 * You now have the proxy client connected to the AP server
+* You may also use the `F1` Settings menu to enable and disable DeathLink and KnockbackLink
 
 
 ### For Patching

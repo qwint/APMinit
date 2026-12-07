@@ -28,6 +28,7 @@ You can customize your options by visiting the [Minit Player Options Page](../pl
 * When prompted for you Slot Name, enter whatever your username in the .yaml file is,
   if left default it will likely be "Player1".
 * You now have the proxy client connected to the AP server
+* You may also use the `F1` Settings menu to enable and disable DeathLink and KnockbackLink
 
 ### For Patching
 * Install the Mod Loader
